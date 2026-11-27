@@ -7,7 +7,7 @@ const autoEmoji = require('./autoEmoji');
 async function handleSlash(interaction) {
   if (!interaction.isChatInputCommand()) return false;
 
-  const allowed = ['add', 'remove', 'reset', 'listemo'].includes(interaction.commandName);
+  const allowed = ['add', 'remove', 'reset', 'listemo', 'say'].includes(interaction.commandName);
   if (!allowed) return false;
 
   if (!isAdmin(interaction.member)) {
@@ -44,6 +44,23 @@ async function handleSlash(interaction) {
 
     if (interaction.commandName === 'listemo') {
       await interaction.reply({ content: autoEmoji.list().slice(0, 1900), flags: MessageFlags.Ephemeral });
+      return true;
+    }
+
+    if (interaction.commandName === 'say') {
+      const content = interaction.options.getString('message');
+      if (!content) {
+        await interaction.reply({ content: 'Invalid command usage!', flags: MessageFlags.Ephemeral });
+        return true;
+      }
+      await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+      try {
+        await interaction.channel.send({ content, allowedMentions: { parse: ['users', 'roles'] } });
+      } catch (err) {
+        await interaction.editReply({ content: `Command failed: ${err.message}` });
+        return true;
+      }
+      await interaction.deleteReply().catch(() => {});
       return true;
     }
   } catch (err) {

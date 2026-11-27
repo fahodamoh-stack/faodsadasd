@@ -7,6 +7,11 @@ const logger = require('../utils/logger');
 function buildCommands() {
   return [
     new SlashCommandBuilder()
+      .setName('say')
+      .setDescription('Send a message as the bot')
+      .addStringOption((o) => o.setName('message').setDescription('The message to send').setRequired(true))
+      .toJSON(),
+    new SlashCommandBuilder()
       .setName('add')
       .setDescription('Add a word that triggers an automatic reaction')
       .addSubcommand((sub) => sub
