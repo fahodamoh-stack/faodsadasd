@@ -1,0 +1,94 @@
+{
+  "guildId": "0",
+  "applicationId": "0",
+  "prefix": ".",
+
+  "channels": {
+    "ticketPanel": "1560996880073363606",
+    "ticketCategory": "1560996792202690680",
+    "ticketLogs": "1560996917754859633",
+    "firstWelcome": "1560996836808855593",
+    "gifWelcome": "1567429021707538562",
+    "reactionRoles": "1560996831645798441",
+    "logs": "1560996893499334697",
+    "moderationLogs": "1560996901287891036",
+    "deletedMessages": "1560996906686091284",
+    "editedMessages": "1560996906686091284",
+    "serverLogs": "1560996912256131132"
+  },
+
+  "roles": {
+    "admin": "1563541870150164631",
+    "buyBot": "1563541870150164631",
+    "support": "1563089554028634132",
+    "escalation": "1565446860359868508",
+    "linkAllowed": "1563058044856696932"
+  },
+
+  "stickers": {
+    "welcome": "749054660769218631"
+  },
+
+  "reactionRoles": [
+    { "roleId": "1563110033372356754", "emojiId": "1570689989384347689" },
+    { "roleId": "1563118956426960979", "emojiId": "1570689977195433994" },
+    { "roleId": "1563110031870795860", "emojiId": "1570689981142274169" },
+    { "roleId": "1563110027781472266", "emojiId": "1570689991066132560" },
+    { "roleId": "1563119991644098664", "emojiId": "1570692858208460860" }
+  ],
+
+  "reactionRoleMessage": {
+    "title": "MILAN・REACTION ROLES",
+    "body": "Choose your roles below.",
+    "footer": "MILAN・ROLE SELECTION"
+  },
+
+  "commandSuccessEmoji": "1570678793545322609",
+
+  "welcome": {
+    "background": "assets/wlc.png",
+    "fonts": {
+      "english": "assets/Awkward.ttf",
+      "arabic": "assets/alfont_com_Zain-Rounded-mob.ttf"
+    },
+    "text": "Welcome to milan",
+    "subtitle": "MILAN",
+    "avatarSize": 214,
+    "avatarCenterX": 545,
+    "avatarCenterY": 198,
+    "bounceAmplitude": 17,
+    "frames": 24,
+    "frameDelayMs": 70
+  },
+
+  "ticketPanel": {
+    "image": "assets/tic.png",
+    "options": [
+      { "label": "Support", "value": "support", "emoji": "1575883561393848462" },
+      { "label": "Buy Bot", "value": "buybot", "emoji": "1570690002839539742" }
+    ]
+  },
+
+  "antilink": {
+    "enabled": true
+  },
+
+  "antispam": {
+    "enabled": true,
+    "maxMessages": 5,
+    "windowMs": 4000,
+    "maxMentions": 5,
+    "timeoutSeconds": 60
+  },
+
+  "cooldowns": {
+    "default": 3,
+    "avatar": 10,
+    "moderation": 2,
+    "setup": 3
+  },
+
+  "replyDeleteMs": 8000,
+  "commandDeleteMs": 5000,
+  "logLanguage": "en"
+}
