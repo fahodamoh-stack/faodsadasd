@@ -8,7 +8,12 @@ const { db } = require('../database/store');
 const logger = require('../utils/logger');
 const path = require('node:path');
 
-const YTDLP = path.join(process.cwd(), 'bin', 'yt-dlp.exe');
+function ytdlpBinary() {
+  if (process.env.YTDLP_PATH) return process.env.YTDLP_PATH;
+  if (process.platform === 'win32') return path.join(process.cwd(), 'bin', 'yt-dlp.exe');
+  return 'yt-dlp';
+}
+const YTDLP = ytdlpBinary();
 const queues = new Map();
 
 function getQueue(guildId) { return queues.get(guildId) || null; }
@@ -76,7 +81,16 @@ async function playNext(guildId, textChannel) {
   }
 }
 
+async function ensureYtDlp() {
+  try {
+    await exec(YTDLP, ['--version'], { timeout: 10000 });
+  } catch (err) {
+    throw new Error('yt-dlp is not installed or not in PATH. On Linux run: pip install yt-dlp (or apt install yt-dlp). On Windows the bundled bin/yt-dlp.exe is used.');
+  }
+}
+
 async function playSong(guild, voiceChannel, query, textChannel) {
+  await ensureYtDlp();
   let q = queues.get(guild.id);
   if (!q) {
     let connection = getVoiceConnection(guild.id);
