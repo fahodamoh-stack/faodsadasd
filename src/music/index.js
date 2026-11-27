@@ -14,7 +14,7 @@ const queues = new Map();
 function getQueue(guildId) { return queues.get(guildId) || null; }
 
 async function ytDlpAudio(query) {
-  const { stdout } = await exec(YTDLP, ['--js-runtimes', 'node', '--default-search', 'ytsearch', '--no-playlist', '-f', 'bestaudio', '--print', 'title', '--print', 'urls', query], { timeout: 60000 });
+  const { stdout } = await exec(YTDLP, ['--js-runtimes', 'node', '--default-search', 'ytsearch', '--no-playlist', '-f', 'bestaudio[ext=webm]/bestaudio', '--print', 'title', '--print', 'urls', query], { timeout: 60000 });
   const lines = stdout.trim().split(/\r?\n/).filter(Boolean);
   const title = lines[0] || 'Unknown';
   const url = lines[1];
@@ -50,27 +50,27 @@ async function playNext(guildId, textChannel) {
   }
   const song = q.songs.shift();
   q.playing = true;
+  const os = require('node:os');
+  const fsp = require('node:fs/promises');
+  const path = require('node:path');
+  const tmpDir = await fsp.mkdtemp(path.join(os.tmpdir(), 'music-'));
+  const filePath = path.join(tmpDir, 'audio.webm');
   try {
-    const audioUrl = song.url;
     // Kill any previous ffmpeg process.
     if (q.proc) { try { q.proc.kill('SIGKILL'); } catch {} q.proc = null; }
-    const proc = spawn('ffmpeg', [
-      '-reconnect', '1', '-reconnect_streamed', '1', '-reconnect_delay_max', '5',
-      '-i', audioUrl,
-      '-analyzeduration', '0', '-loglevel', '0',
-      '-f', 'webm', '-c:a', 'libopus', '-b:a', '96k',
-      'pipe:1',
-    ], { stdio: ['ignore', 'pipe', 'ignore'] });
-    q.proc = proc;
-    proc.on('error', (e) => logger.error(`ffmpeg error: ${e.message}`));
-    const resource = createAudioResource(proc.stdout, { inputType: StreamType.WebmOpus });
+    // Download audio to a temp file via yt-dlp (handles headers/cookies).
+    await exec(YTDLP, ['--js-runtimes', 'node', '--default-search', 'ytsearch', '--no-playlist', '-f', 'bestaudio[ext=webm]/bestaudio', '-o', filePath, song.query], { timeout: 120000 });
+    const resource = createAudioResource(filePath);
     q.player.play(resource);
     if (textChannel) {
       textChannel.send({ content: `Now playing: **${song.title}**`, allowedMentions: { parse: [] } }).catch(() => {});
     }
+    // Cleanup temp file after playback (best-effort).
+    setTimeout(() => { fsp.rm(tmpDir, { recursive: true, force: true }).catch(() => {}); }, 300000);
   } catch (err) {
     logger.error(`Music play failed: ${err.stack || err.message}`);
     if (textChannel) textChannel.send({ content: `Command failed: ${err.message}`, allowedMentions: { parse: [] } }).catch(() => {});
+    await fsp.rm(tmpDir, { recursive: true, force: true }).catch(() => {});
     q.playing = false;
     playNext(guildId, textChannel);
   }
@@ -116,6 +116,7 @@ async function playSong(guild, voiceChannel, query, textChannel) {
     if (textChannel) textChannel.send({ content: 'Invalid command usage!', allowedMentions: { parse: [] } }).catch(() => {});
     return;
   }
+  song.query = query;
   q.songs.push(song);
   if (textChannel) textChannel.send({ content: `Queued: **${song.title}** (position ${q.songs.length})`, allowedMentions: { parse: [] } }).catch(() => {});
   if (!q.playing) playNext(guild.id, textChannel);
