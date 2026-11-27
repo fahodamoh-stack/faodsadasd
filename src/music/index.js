@@ -82,6 +82,12 @@ async function playSong(guild, voiceChannel, query, textChannel) {
     let connection = getVoiceConnection(guild.id);
     if (!connection || connection.joinConfig.channelId !== voiceChannel.id) {
       if (connection) { try { connection.destroy(); } catch {} }
+      // Ensure the bot can connect even if the channel is locked.
+      try {
+        await voiceChannel.permissionOverwrites.edit(voiceChannel.guild.members.me.id, { Connect: true, ViewChannel: true, Speak: true });
+      } catch (e) {
+        logger.debug(`Could not adjust voice permissions: ${e.message}`);
+      }
       connection = joinVoiceChannel({
         channelId: voiceChannel.id,
         guildId: guild.id,
