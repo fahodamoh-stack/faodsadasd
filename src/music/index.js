@@ -1,5 +1,6 @@
 'use strict';
 
+const ytdlExec = require('youtube-dl-exec');
 const { joinVoiceChannel, getVoiceConnection, VoiceConnectionStatus, entersState, createAudioPlayer, createAudioResource, AudioPlayerStatus, NoSubscriberBehavior, StreamType } = require('@discordjs/voice');
 const { execFile, spawn } = require('node:child_process');
 const { promisify } = require('node:util');
@@ -8,12 +9,7 @@ const { db } = require('../database/store');
 const logger = require('../utils/logger');
 const path = require('node:path');
 
-function ytdlpBinary() {
-  if (process.env.YTDLP_PATH) return process.env.YTDLP_PATH;
-  if (process.platform === 'win32') return path.join(process.cwd(), 'bin', 'yt-dlp.exe');
-  return 'yt-dlp';
-}
-const YTDLP = ytdlpBinary();
+const YTDLP = process.env.YTDLP_PATH || ytdlExec.constants.YOUTUBE_DL_PATH;
 const queues = new Map();
 
 function getQueue(guildId) { return queues.get(guildId) || null; }
@@ -85,7 +81,7 @@ async function ensureYtDlp() {
   try {
     await exec(YTDLP, ['--version'], { timeout: 10000 });
   } catch (err) {
-    throw new Error('yt-dlp is not installed or not in PATH. On Linux run: pip install yt-dlp (or apt install yt-dlp). On Windows the bundled bin/yt-dlp.exe is used.');
+    throw new Error('yt-dlp is not installed. Run: npm install (it auto-downloads yt-dlp).');
   }
 }
 

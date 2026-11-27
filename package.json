@@ -23,6 +23,7 @@
     "dotenv": "^16.6.1",
     "gif-encoder-2": "^1.0.3",
     "play-dl": "^1.9.7",
+    "youtube-dl-exec": "^3.1.20",
     "ytdl-core": "^4.11.5"
   }
 }
