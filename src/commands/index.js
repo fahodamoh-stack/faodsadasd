@@ -154,6 +154,10 @@ async function handleMessage(message, client) {
     }),
   };
 
+  // For immediate-delete commands, remove the member's command message BEFORE
+  // running, so the output appears cleanly without the original command.
+  if (command.deleteImmediately) deleteMessage(message);
+
   try {
     await command.run(ctx);
   } catch (err) {
@@ -163,13 +167,8 @@ async function handleMessage(message, client) {
   }
 
   if (state.success) {
-    if (!command.noSuccessReaction) {
-      // React on the member's own message first, then leave it visible for a few
-      // seconds so the checkmark is actually seen before it is removed.
-      await addSuccessReaction(message);
-    }
-    if (command.deleteImmediately) deleteMessage(message);
-    else scheduleDelete(message, config.commandDeleteMs || 5000);
+    if (!command.noSuccessReaction) await addSuccessReaction(message);
+    if (!command.deleteImmediately) scheduleDelete(message, config.commandDeleteMs || 5000);
   } else {
     deleteMessage(message);
   }
