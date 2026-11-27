@@ -1,7 +1,7 @@
 'use strict';
 
 const { joinVoiceChannel, getVoiceConnection, VoiceConnectionStatus, entersState, createAudioPlayer, createAudioResource, AudioPlayerStatus, NoSubscriberBehavior, StreamType } = require('@discordjs/voice');
-const { execFile } = require('node:child_process');
+const { execFile, spawn } = require('node:child_process');
 const { promisify } = require('node:util');
 const exec = promisify(execFile);
 const { db } = require('../database/store');
@@ -35,6 +35,7 @@ async function resolveSong(query) {
 async function playNext(guildId, textChannel) {
   const q = queues.get(guildId);
   if (!q || !q.songs.length) {
+    if (q && q.proc) { try { q.proc.kill('SIGKILL'); } catch {} q.proc = null; }
     q && (q.playing = false);
     if (q && q.connection) {
       setTimeout(() => {
@@ -51,7 +52,18 @@ async function playNext(guildId, textChannel) {
   q.playing = true;
   try {
     const audioUrl = song.url;
-    const resource = createAudioResource(new URL(audioUrl), { inputType: StreamType.WebmOpus });
+    // Kill any previous ffmpeg process.
+    if (q.proc) { try { q.proc.kill('SIGKILL'); } catch {} q.proc = null; }
+    const proc = spawn('ffmpeg', [
+      '-reconnect', '1', '-reconnect_streamed', '1', '-reconnect_delay_max', '5',
+      '-i', audioUrl,
+      '-analyzeduration', '0', '-loglevel', '0',
+      '-f', 'webm', '-c:a', 'libopus', '-b:a', '96k',
+      'pipe:1',
+    ], { stdio: ['ignore', 'pipe', 'ignore'] });
+    q.proc = proc;
+    proc.on('error', (e) => logger.error(`ffmpeg error: ${e.message}`));
+    const resource = createAudioResource(proc.stdout, { inputType: StreamType.WebmOpus });
     q.player.play(resource);
     if (textChannel) {
       textChannel.send({ content: `Now playing: **${song.title}**`, allowedMentions: { parse: [] } }).catch(() => {});
@@ -114,6 +126,7 @@ function stop(guildId) {
   const q = queues.get(guildId);
   if (!q) return false;
   q.songs = [];
+  if (q.proc) { try { q.proc.kill('SIGKILL'); } catch {} q.proc = null; }
   q.player.stop();
   try { q.connection.destroy(); } catch {}
   queues.delete(guildId);
