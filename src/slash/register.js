@@ -12,6 +12,15 @@ function buildCommands() {
       .addStringOption((o) => o.setName('message').setDescription('The message to send').setRequired(true))
       .toJSON(),
     new SlashCommandBuilder()
+      .setName('vc')
+      .setDescription('Join a voice channel and stay there (self-muted & self-deafened)')
+      .addChannelOption((o) => o
+        .setName('channel')
+        .setDescription('Voice channel to join')
+        .addChannelTypes(2)
+        .setRequired(true))
+      .toJSON(),
+    new SlashCommandBuilder()
       .setName('add')
       .setDescription('Add a word that triggers an automatic reaction')
       .addSubcommand((sub) => sub

@@ -3,11 +3,12 @@
 const { MessageFlags } = require('discord.js');
 const { isAdmin } = require('../utils/permissions');
 const autoEmoji = require('./autoEmoji');
+const { joinChannel } = require('../voice');
 
 async function handleSlash(interaction) {
   if (!interaction.isChatInputCommand()) return false;
 
-  const allowed = ['add', 'remove', 'reset', 'listemo', 'say'].includes(interaction.commandName);
+  const allowed = ['add', 'remove', 'reset', 'listemo', 'say', 'vc'].includes(interaction.commandName);
   if (!allowed) return false;
 
   if (!isAdmin(interaction.member)) {
@@ -61,6 +62,22 @@ async function handleSlash(interaction) {
         return true;
       }
       await interaction.deleteReply().catch(() => {});
+      return true;
+    }
+
+    if (interaction.commandName === 'vc') {
+      const channel = interaction.options.getChannel('channel');
+      if (!channel || !channel.isVoiceBased()) {
+        await interaction.reply({ content: 'Invalid command usage!', flags: MessageFlags.Ephemeral });
+        return true;
+      }
+      await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+      const conn = await joinChannel(interaction.client, channel.id);
+      if (!conn) {
+        await interaction.editReply({ content: 'Command failed: could not join voice channel.' });
+        return true;
+      }
+      await interaction.editReply({ content: `Joined ${channel} (self-muted & self-deafened). Will leave automatically after 24 hours.` });
       return true;
     }
   } catch (err) {
