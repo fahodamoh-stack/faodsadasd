@@ -34,7 +34,7 @@ async function addSuccessReaction(message) {
 
 const registry = new Map();
 
-for (const file of ['general', 'moderation', 'channel', 'messages', 'roles', 'tickets', 'panels', 'welcome', 'setup']) {
+for (const file of ['general', 'moderation', 'channel', 'messages', 'roles', 'tickets', 'panels', 'welcome', 'voice', 'media', 'setup']) {
   for (const command of require(`./${file}`)) {
     registry.set(command.name, command);
     for (const alias of command.aliases || []) {
@@ -65,9 +65,13 @@ async function handleMessage(message, client) {
   if (!message.guild || message.author.bot || !message.content) return false;
 
   const p = prefix();
-  if (!message.content.startsWith(p)) return false;
+  // Allow "say ..." without a prefix so the bot can be triggered by plain text.
+  const sayWithoutPrefix = /^say(\s|$)/i.test(message.content.trim());
+  if (!sayWithoutPrefix && !message.content.startsWith(p)) return false;
 
-  const raw = message.content.slice(p.length).trim();
+  const raw = sayWithoutPrefix
+    ? message.content.trim()
+    : message.content.slice(p.length).trim();
   if (!raw) return false;
 
   const parts = raw.split(/\s+/);

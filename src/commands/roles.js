@@ -29,7 +29,7 @@ module.exports = [
         extra: [{ name: 'Role', value: `<@&${role.id}> (\`${role.id}\`)` }],
         dedupe: [`${adding ? 'roleadd' : 'roleremove'}:${found.member.id}:${role.id}`],
       });
-      return ctx.reply('Done!');
+      return null;
     },
   },
   {
@@ -52,7 +52,7 @@ module.exports = [
         extra: [{ name: 'Before', value: previous }, { name: 'After', value: name || '*None*' }],
         dedupe: [`nickname:${found.member.id}`],
       });
-      return ctx.reply('Done!');
+      return null;
     },
   },
 ];

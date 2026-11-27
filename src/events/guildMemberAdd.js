@@ -6,7 +6,7 @@ const { logEvent, nowField } = require('../logs');
 const { COLORS } = require('../utils/embeds');
 const { welcomeEnabled } = require('../utils/settings');
 const { sendFirstWelcome } = require('../welcome/firstWelcome');
-const { sendGifWelcome } = require('../welcome/gifWelcome');
+const { sendGifWelcome, generateWelcomeGif } = require('../welcome/gifWelcome');
 
 module.exports = {
   name: 'guildMemberAdd',
@@ -30,7 +30,15 @@ module.exports = {
     }
 
     if (welcomeEnabled() === false) return;
-    await sendFirstWelcome(member);
-    await sendGifWelcome(member);
+
+    let gifBuffer = null;
+    try {
+      gifBuffer = await generateWelcomeGif(member);
+    } catch (err) {
+      logger.error(`Welcome GIF render failed: ${err.stack || err.message}`);
+    }
+
+    await sendFirstWelcome(member, gifBuffer);
+    await sendGifWelcome(member, gifBuffer);
   },
 };

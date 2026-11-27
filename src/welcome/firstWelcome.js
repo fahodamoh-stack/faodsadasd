@@ -4,7 +4,7 @@ const { config } = require('../utils/config');
 const { welcomeChannel } = require('../utils/settings');
 const logger = require('../utils/logger');
 
-async function sendFirstWelcome(member) {
+async function sendFirstWelcome(member, gifBuffer = null) {
   const channel = welcomeChannel(member.client || member.guild.client, 'first');
   if (!channel || !channel.isTextBased()) {
     logger.warn('First welcome channel is not available.');
@@ -22,14 +22,32 @@ async function sendFirstWelcome(member) {
     logger.warn(`Welcome sticker failed: ${err.message}`);
   }
 
-  // 3) Send the welcome text as its own message (independent of the GIF welcome).
+  // 3) Send the welcome text.
   try {
     await channel.send({
-      content: 'ᴡᴇʟᴄᴏᴍᴇ ᴛᴏ ᴍɪʟᴀɴ',
-      allowedMentions: { parse: [] },
+      content: `Welcome to Glory <@${member.id}>`,
+      allowedMentions: { parse: ['users'] },
     });
   } catch (err) {
     logger.error(`First welcome text failed: ${err.message}`);
+  }
+
+  // 4) Send the same GIF as the GIF welcome channel.
+  if (gifBuffer) {
+    try {
+      const { EmbedBuilder } = require('discord.js');
+      const embed = new EmbedBuilder()
+        .setTitle('Welcome to Glory')
+        .setImage('attachment://welcome.gif')
+        .setColor(0x2b2d31);
+      await channel.send({
+        embeds: [embed],
+        files: [{ attachment: gifBuffer, name: 'welcome.gif' }],
+        allowedMentions: { parse: [] },
+      });
+    } catch (err) {
+      logger.error(`First welcome GIF failed: ${err.message}`);
+    }
   }
 }
 

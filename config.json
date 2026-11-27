@@ -38,9 +38,9 @@
   ],
 
   "reactionRoleMessage": {
-    "title": "MILAN・REACTION ROLES",
+    "title": "Glory・REACTION ROLES",
     "body": "Choose your roles below.",
-    "footer": "MILAN・ROLE SELECTION"
+    "footer": "Glory・ROLE SELECTION"
   },
 
   "commandSuccessEmoji": "1570678793545322609",
@@ -51,7 +51,7 @@
       "english": "assets/Awkward.ttf",
       "arabic": "assets/alfont_com_Zain-Rounded-mob.ttf"
     },
-    "text": "Welcome to milan",
+    "text": "Welcome to Glory",
     "subtitle": "MILAN",
     "avatarSize": 214,
     "avatarCenterX": 545,

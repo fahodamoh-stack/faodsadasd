@@ -32,7 +32,7 @@ module.exports = [
       if (value.length > 5) return ctx.reply('Invalid command usage!');
       db.setPath('settings.prefix', value);
       await ctx.logAdmin('Set Prefix', { reason: `Prefix changed to \`${value}\`` });
-      return ctx.reply('Done!');
+      return null;
     },
   },
   {
@@ -47,13 +47,13 @@ module.exports = [
       if (['off', 'اطفاء', 'none'].includes(ctx.args[0].toLowerCase())) {
         db.setPath('settings.autoroleId', null);
         await ctx.logAdmin('Autorole Updated', { reason: 'Autorole disabled' });
-        return ctx.reply('Done!');
+        return null;
       }
       const role = resolveRole(ctx.guild, ctx.args.join(' '));
       if (!role) return ctx.reply('Invalid command usage!');
       db.setPath('settings.autoroleId', role.id);
       await ctx.logAdmin('Autorole Updated', { reason: `Autorole set to ${role.name}` });
-      return ctx.reply('Done!');
+      return null;
     },
   },
   {
@@ -71,7 +71,7 @@ module.exports = [
       if (['on', 'off'].includes(mode.toLowerCase())) {
         db.setPath('settings.welcomeEnabled', mode.toLowerCase() === 'on');
         await ctx.logAdmin('Welcome Updated', { reason: `Welcomes ${mode.toLowerCase()}` });
-        return ctx.reply('Done!');
+        return null;
       }
       const id = channelId(input || mode);
       if (!id) return ctx.reply('Invalid command usage!');
@@ -82,7 +82,7 @@ module.exports = [
         db.setPath('settings.welcomeChannels.gif', id);
       }
       await ctx.logAdmin('Welcome Updated', { reason: `Welcome channel set to <#${id}>` });
-      return ctx.reply('Done!');
+      return null;
     },
   },
   {
@@ -103,7 +103,7 @@ module.exports = [
       if (!key || !id) return ctx.reply('Invalid command usage!');
       db.setPath(`settings.logChannels.${key}`, id);
       await ctx.logAdmin('Log Channel Updated', { reason: `${mode.toLowerCase()} log channel set to <#${id}>` });
-      return ctx.reply('Done!');
+      return null;
     },
   },
   {
@@ -119,7 +119,7 @@ module.exports = [
       }
       db.setPath('settings.antispam', value === 'on');
       await ctx.logAdmin('AntiSpam Updated', { reason: `AntiSpam ${value}` });
-      return ctx.reply('Done!');
+      return null;
     },
   },
   {
@@ -135,7 +135,7 @@ module.exports = [
       }
       db.setPath('settings.antilink', value === 'on');
       await ctx.logAdmin('AntiLink Updated', { reason: `AntiLink ${value}` });
-      return ctx.reply('Done!');
+      return null;
     },
   },
 ];

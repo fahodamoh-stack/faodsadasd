@@ -11,8 +11,8 @@ let backgroundPromise = null;
 
 function registerFonts() {
   if (fontsReady) return;
-  const english = GlobalFonts.registerFromPath(resolveAsset(config.welcome.fonts.english), 'MilanEnglish');
-  const arabic = GlobalFonts.registerFromPath(resolveAsset(config.welcome.fonts.arabic), 'MilanArabic');
+  const english = GlobalFonts.registerFromPath(resolveAsset(config.welcome.fonts.english), 'GloryEnglish');
+  const arabic = GlobalFonts.registerFromPath(resolveAsset(config.welcome.fonts.arabic), 'GloryArabic');
   if (!english || !arabic) logger.warn('One of the welcome fonts could not be registered.');
   fontsReady = true;
 }
@@ -24,7 +24,7 @@ function loadBackground() {
 
 function fontFor(text, size, weight = '') {
   const arabic = /[\u0600-\u06FF]/.test(text);
-  return `${weight}${weight ? ' ' : ''}${size}px ${arabic ? 'MilanArabic' : 'MilanEnglish'}`;
+  return `${weight}${weight ? ' ' : ''}${size}px ${arabic ? 'GloryArabic' : 'GloryEnglish'}`;
 }
 
 function fitFont(ctx, text, maxWidth, startSize, fontName, weight = '') {
@@ -95,11 +95,11 @@ async function generateWelcomeGif(member) {
     ctx.restore();
 
     // Main title, drawn with Awkward.ttf.
-    const text = settings.text || 'Welcome to milan';
+    const text = settings.text || 'Welcome to Glory';
     const maxTextWidth = Math.max(220, cx - radius - 76);
-    const titleSize = fitFont(ctx, text, maxTextWidth, 56, 'MilanEnglish', 'bold');
+    const titleSize = fitFont(ctx, text, maxTextWidth, 56, 'GloryEnglish', 'bold');
     ctx.save();
-    ctx.font = `bold ${titleSize}px MilanEnglish`;
+    ctx.font = `bold ${titleSize}px GloryEnglish`;
     ctx.textBaseline = 'middle';
     ctx.textAlign = 'left';
     ctx.lineWidth = 6;
@@ -124,7 +124,7 @@ async function generateWelcomeGif(member) {
     ctx.restore();
 
     // Small label, uses the Arabic font when required as well.
-    const label = settings.subtitle || 'MILAN';
+    const label = settings.subtitle || 'Glory';
     ctx.save();
     ctx.font = fontFor(label, 20);
     ctx.textAlign = 'left';
@@ -158,7 +158,7 @@ async function generateWelcomeGif(member) {
   return encoder.out.getData();
 }
 
-async function sendGifWelcome(member) {
+async function sendGifWelcome(member, gifBuffer = null) {
   const channel = welcomeChannel(member.client || member.guild.client, 'gif');
   if (!channel || !channel.isTextBased()) {
     logger.warn('GIF welcome channel is not available.');
@@ -166,9 +166,15 @@ async function sendGifWelcome(member) {
   }
 
   try {
-    const buffer = await generateWelcomeGif(member);
+    const buffer = gifBuffer || await generateWelcomeGif(member);
+    const { EmbedBuilder } = require('discord.js');
+    const embed = new EmbedBuilder()
+      .setTitle('Welcome to Glory')
+      .setImage('attachment://welcome.gif')
+      .setColor(0x2b2d31);
     await channel.send({
       content: `Welcome <@${member.id}>\ntalk here <#1560996836808855593>\nplz read the rules <#1539365749418762311>`,
+      embeds: [embed],
       files: [{ attachment: buffer, name: 'welcome.gif' }],
       allowedMentions: { parse: ['users'] },
     });

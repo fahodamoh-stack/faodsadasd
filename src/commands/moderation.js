@@ -49,7 +49,7 @@ module.exports = [
         reason,
         dedupe: [`ban:${found.target.id}`],
       });
-      return ctx.reply('Done!');
+      return null;
     },
   },
   {
@@ -70,7 +70,7 @@ module.exports = [
         reason,
         dedupe: [`unban:${id}`],
       });
-      return ctx.reply('Done!');
+      return null;
     },
   },
   {
@@ -93,7 +93,7 @@ module.exports = [
         reason,
         dedupe: [`kick:${found.member.id}`],
       });
-      return ctx.reply('Done!');
+      return null;
     },
   },
   {
@@ -118,7 +118,7 @@ module.exports = [
         duration: formatDuration(ms),
         dedupe: [`timeout:${found.member.id}`],
       });
-      return ctx.reply(`Done! (${formatDuration(ms)})`);
+      return null;
     },
   },
   {
@@ -138,7 +138,7 @@ module.exports = [
         reason: 'Timeout removed',
         dedupe: [`untimeout:${found.member.id}`],
       });
-      return ctx.reply('Done!');
+      return null;
     },
   },
   {
@@ -158,7 +158,7 @@ module.exports = [
         reason,
         extra: [{ name: 'Warning #', value: String(entry.number), inline: true }],
       });
-      return ctx.reply('Done!');
+      return null;
     },
   },
   {
@@ -204,7 +204,7 @@ module.exports = [
         reason: `Removed warning #${number}`,
         extra: [{ name: 'Warning #', value: String(number), inline: true }],
       });
-      return ctx.reply('Done!');
+      return null;
     },
   },
   {
@@ -222,7 +222,7 @@ module.exports = [
         reason: 'All warnings cleared',
         extra: [{ name: 'Removed', value: String(count), inline: true }],
       });
-      return ctx.reply('Done!');
+      return null;
     },
   },
   {
@@ -246,7 +246,7 @@ module.exports = [
         reason,
         dedupe: [`ban:${found.member.id}`, `unban:${found.member.id}`],
       });
-      return ctx.reply('Done!');
+      return null;
     },
   },
 ];

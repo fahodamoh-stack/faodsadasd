@@ -24,7 +24,7 @@ module.exports = [
         reason: `${amount} message(s) cleared`,
         extra: [{ name: 'Amount', value: String(amount), inline: true }],
       });
-      return ctx.reply('Done!');
+      return null;
     },
   },
   {
@@ -35,7 +35,7 @@ module.exports = [
     run: async (ctx) => {
       await ctx.channel.permissionOverwrites.edit(ctx.guild.id, { SendMessages: false });
       await ctx.logAdmin('Lock Channel', { dedupe: [`channelupdate:${ctx.channel.id}`] });
-      return ctx.reply('Done!');
+      return null;
     },
   },
   {
@@ -46,7 +46,7 @@ module.exports = [
     run: async (ctx) => {
       await ctx.channel.permissionOverwrites.edit(ctx.guild.id, { SendMessages: null });
       await ctx.logAdmin('Unlock Channel', { dedupe: [`channelupdate:${ctx.channel.id}`] });
-      return ctx.reply('Done!');
+      return null;
     },
   },
   {
@@ -64,7 +64,7 @@ module.exports = [
         reason: seconds ? `Slowmode set to ${seconds}s` : 'Slowmode disabled',
         dedupe: [`channelupdate:${ctx.channel.id}`],
       });
-      return ctx.reply('Done!');
+      return null;
     },
   },
   {
@@ -75,7 +75,7 @@ module.exports = [
     run: async (ctx) => {
       await ctx.channel.permissionOverwrites.edit(ctx.guild.id, { ViewChannel: false });
       await ctx.logAdmin('Hide Channel', { dedupe: [`channelupdate:${ctx.channel.id}`] });
-      return ctx.reply('Done!');
+      return null;
     },
   },
   {
@@ -86,7 +86,7 @@ module.exports = [
     run: async (ctx) => {
       await ctx.channel.permissionOverwrites.edit(ctx.guild.id, { ViewChannel: null });
       await ctx.logAdmin('Show Channel', { dedupe: [`channelupdate:${ctx.channel.id}`] });
-      return ctx.reply('Done!');
+      return null;
     },
   },
 ];

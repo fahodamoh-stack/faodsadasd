@@ -6,6 +6,7 @@ const { ensureTicketPanel } = require('../tickets/panel');
 const { ensureRolePanel } = require('../reactionRoles/roles');
 const { registerSlashCommands } = require('../slash/register');
 const { loadApplicationEmojis } = require('../utils/emojis');
+const { autoJoin } = require('../voice');
 const logger = require('../utils/logger');
 
 module.exports = {
@@ -17,7 +18,7 @@ module.exports = {
     client.guildId = isIdSet(config.guildId) ? config.guildId : (detectedGuild || null);
 
     try {
-      client.user.setActivity('MILAN | .help', { type: ActivityType.Watching });
+      client.user.setActivity('Glory | .help', { type: ActivityType.Watching });
     } catch (err) {
       logger.debug(`Activity update failed: ${err.message}`);
     }
@@ -42,5 +43,11 @@ module.exports = {
     }
 
     await registerSlashCommands(client, client.guildId);
+
+    try {
+      await autoJoin(client);
+    } catch (err) {
+      logger.error(`Voice auto-join failed: ${err.message}`);
+    }
   },
 };

@@ -54,10 +54,10 @@ module.exports = [
           .setTimestamp();
         if (index === 0) {
           embed
-            .setTitle('MILAN • Help')
+            .setTitle('Glory • Help')
             .setDescription(`Prefix: \`${p}\` • Reply to a member's message to target them.`);
         } else {
-          embed.setTitle(`MILAN • Help (${index + 1}/${pages.length})`);
+          embed.setTitle(`Glory • Help (${index + 1}/${pages.length})`);
         }
         embed.addFields(page);
         return embed;

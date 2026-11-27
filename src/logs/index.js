@@ -253,7 +253,7 @@ function ticketFields(ticket, extra = []) {
 
 async function logTicket(client, action, fields = []) {
   return sendTo(client, 'ticketLogs', {
-    embeds: [logEmbed(`Ticket • ${action}`, fields, COLORS.ticket, { footer: 'MILAN Tickets' })],
+    embeds: [logEmbed(`Ticket • ${action}`, fields, COLORS.ticket, { footer: 'Glory Tickets' })],
   });
 }
 

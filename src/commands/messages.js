@@ -14,7 +14,31 @@ module.exports = [
     run: async (ctx) => {
       const content = ctx.args.join(' ').trim();
       if (!content) return ctx.reply('Invalid command usage!');
-      await ctx.channel.send({ content, allowedMentions: { parse: ['users', 'roles'] } });
+
+      // Send a sticker by its ID.
+      if (/^\\d{15,20}$/.test(content)) {
+        try {
+          await ctx.channel.send({ stickers: [content], allowedMentions: { parse: [] } });
+        } catch (err) {
+          return ctx.reply(`Command failed: ${err.message}`);
+        }
+        await ctx.logAdmin('Say', { reason: `sticker:${content}` });
+        return null;
+      }
+
+      const ref = ctx.message.reference;
+      let sent = null;
+      if (ref && ref.messageId) {
+        try {
+          const replied = await ctx.message.channel.messages.fetch(ref.messageId);
+          sent = await replied.reply({ content, allowedMentions: { parse: ['users', 'roles'] } });
+        } catch {
+          sent = null;
+        }
+      }
+      if (!sent) {
+        sent = await ctx.channel.send({ content, allowedMentions: { parse: ['users', 'roles'] } });
+      }
       await ctx.logAdmin('Say', { reason: content });
       return null;
     },
@@ -33,7 +57,7 @@ module.exports = [
       else embed.setDescription(content);
       await ctx.channel.send({ embeds: [embed], allowedMentions: { parse: [] } });
       await ctx.logAdmin('Embed', { reason: content });
-      return ctx.reply('Done!');
+      return null;
     },
   },
 ];

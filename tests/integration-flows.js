@@ -147,8 +147,7 @@ function makeEnvironment() {
     const names = [
       'help', 'a', 'ban', 'unban', 'كيك', 'تايم', 'انتايم', 'وارن', 'ورنات', 'انوارن',
       'وارن كلو', 'سوفت', 'مسح', 'ق', 'ف', 'سلو', 'اخفي', 'اظهر', 'say', 'embed', 'رول', 'نك',
-      'setprefix', 'autorole', 'welcome', 'logs', 'antispam', 'antilink', 'reopen', 'tct', 'clr', 'wlc',
-    ];
+      'setprefix', 'autorole', 'welcome', 'logs', 'antispam', 'antilink', 'reopen', 'tct', 'clr', 'wlc', 'joinvc', 'leavevc', 'd', 'gif',    ];
     for (const name of names) assert.ok(registry.has(name), `missing command ${name}`);
     assert.equal(registry.get('kick').name, 'كيك');
     assert.equal(registry.get('clear').name, 'مسح');
@@ -322,7 +321,7 @@ function makeEnvironment() {
       react: async () => {},
     }, env.client);
 
-    assert.ok(firstSent.some((m) => String(m.content).includes('ᴡᴇʟᴄᴏᴍᴇ ᴛᴏ ᴍɪʟᴀɴ')), 'text welcome missing');
+    assert.ok(firstSent.some((m) => String(m.content).includes('Welcome to Glory')), 'text welcome missing');
     assert.ok(firstSent.some((m) => Array.isArray(m.stickers) && m.stickers.length === 1), 'sticker welcome missing');
     assert.equal(gifSent.length, 1, 'GIF welcome must be sent');
     assert.ok(gifSent[0].files[0].attachment.length > 1000, 'GIF must be a real rendered file');
@@ -347,6 +346,32 @@ function makeEnvironment() {
       'second ticket must be blocked',
     );
     assert.equal(getTicket('chan-ticket').type, 'support', 'no second ticket channel is created');
+  });
+
+  await test('say works without a prefix, deletes immediately, and replies nothing', async () => {
+    const env = makeEnvironment();
+    const channelSends = [];
+    const channel = {
+      send: async (payload) => { channelSends.push(payload); return { deletable: false, delete: async () => {} }; },
+    };
+    const events = [];
+    cooldowns.clear(env.admin.id, 'say');
+    await handleMessage({
+      content: 'say hello without dot',
+      author: { ...env.admin.user, bot: false, toString: () => `<@${env.admin.id}>` },
+      member: env.admin,
+      guild: env.guild,
+      channel,
+      client: env.client,
+      deletable: true,
+      delete: async () => { events.push('delete'); },
+      reactions: { cache: new Map() },
+      react: async () => { events.push('react'); },
+    }, env.client);
+    assert.ok(channelSends.some((m) => m.content === 'hello without dot'), 'prefixless say must send');
+    assert.ok(!channelSends.some((m) => m.content === 'Done!'), 'no Done reply');
+    assert.ok(events.includes('delete'), 'immediate delete');
+    assert.ok(!events.includes('react'), 'no success reaction');
   });
 
   await test('.say sends the message, deletes the command immediately, and replies nothing', async () => {
