@@ -1,6 +1,7 @@
 'use strict';
 
 const { db } = require('../database/store');
+const { cachedEmoji, resolveEmoji } = require('../utils/emojis');
 const logger = require('../utils/logger');
 
 const reacted = new Set();
@@ -18,9 +19,9 @@ function isValidEmoji(client, input) {
   const value = String(input || '').trim();
   if (/^<a?:\w{2,32}:\d{15,25}>$/.test(value)) {
     const id = value.match(/(\d{15,25})>/)[1];
-    return Boolean(client.emojis.cache.get(id));
+    return Boolean(cachedEmoji(client, id));
   }
-  if (/^\d{15,25}$/.test(value)) return Boolean(client.emojis.cache.get(value));
+  if (/^\d{15,25}$/.test(value)) return Boolean(cachedEmoji(client, value));
   return /\p{Extended_Pictographic}/u.test(value);
 }
 
@@ -80,10 +81,10 @@ async function reactToMessage(message) {
     if (!regex.test(content)) continue;
     for (const stored of entry.emojis) {
       const emoji = /^\d{15,25}$/.test(stored)
-        ? (message.client.emojis.cache.get(stored) || stored)
+        ? await resolveEmoji(message.client, stored)
         : stored;
       const already = message.reactions.cache.some(
-        (r) => r.me && ((r.emoji.id && r.emoji.id === stored) || r.emoji.toString() === stored),
+        (r) => r.me && ((r.emoji.id && r.emoji.id === stored) || r.emoji.toString() === stored || r.emoji.toString() === emoji),
       );
       if (already) continue;
       try {
