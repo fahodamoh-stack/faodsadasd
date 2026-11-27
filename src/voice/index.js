@@ -28,13 +28,21 @@ async function joinChannel(client, channelId, autoDisconnectMs = TWENTY_FOUR_HOU
     });
     await entersState(connection, VoiceConnectionStatus.Ready, 20_000);
     db.setPath('settings.voiceChannel', channel.id);
+    // Lock the channel: only the bot can connect.
+    try {
+      await channel.permissionOverwrites.edit(channel.guild.id, { Connect: false, ViewChannel: true });
+      await channel.permissionOverwrites.edit(channel.guild.members.me.id, { Connect: true, ViewChannel: true, Speak: true });
+      logger.ok(`Locked voice channel ${channel.name}.`);
+    } catch (err) {
+      logger.warn(`Could not lock voice channel: ${err.message}`);
+    }
     logger.ok(`Joined voice channel ${channel.name} (${channel.id}); self-muted & self-deafened.`);
 
     clearTimer(channel.guild.id);
     if (autoDisconnectMs > 0) {
       const t = setTimeout(() => {
         logger.info('24h voice timer elapsed; leaving voice channel.');
-        leaveChannel(channel.guild.id);
+        leaveChannel(client, channel.guild.id);
       }, autoDisconnectMs);
       t.unref();
       timers.set(channel.guild.id, t);
@@ -46,12 +54,27 @@ async function joinChannel(client, channelId, autoDisconnectMs = TWENTY_FOUR_HOU
   }
 }
 
-function leaveChannel(guildId) {
+async function leaveChannel(client, guildId) {
   clearTimer(guildId);
   const connection = getVoiceConnection(guildId);
+  let channelId = null;
   if (connection) {
+    channelId = connection.joinConfig.channelId;
     connection.destroy();
     logger.info('Left voice channel.');
+  } else {
+    channelId = db.getPath('settings.voiceChannel');
+  }
+  if (channelId && client) {
+    try {
+      const channel = await client.channels.fetch(channelId);
+      if (channel && channel.permissionOverwrites) {
+        await channel.permissionOverwrites.edit(channel.guild.id, { Connect: null });
+        logger.info('Unlocked voice channel.');
+      }
+    } catch (err) {
+      logger.debug(`Could not unlock voice channel: ${err.message}`);
+    }
   }
   db.setPath('settings.voiceChannel', null);
 }

@@ -24,7 +24,7 @@ module.exports = [
     usage: 'leavevc',
     admin: true,
     run: async (ctx) => {
-      leaveChannel(ctx.guild.id);
+      await leaveChannel(ctx.client, ctx.guild.id);
       return null;
     },
   },
