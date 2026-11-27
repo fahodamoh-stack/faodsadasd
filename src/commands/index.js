@@ -34,7 +34,7 @@ async function addSuccessReaction(message) {
 
 const registry = new Map();
 
-for (const file of ['general', 'moderation', 'channel', 'messages', 'roles', 'tickets', 'panels', 'welcome', 'voice', 'media', 'music', 'setup']) {
+for (const file of ['general', 'moderation', 'channel', 'messages', 'roles', 'tickets', 'panels', 'welcome', 'setup']) {
   for (const command of require(`./${file}`)) {
     registry.set(command.name, command);
     for (const alias of command.aliases || []) {

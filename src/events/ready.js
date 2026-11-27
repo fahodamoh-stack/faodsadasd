@@ -6,7 +6,6 @@ const { ensureTicketPanel } = require('../tickets/panel');
 const { ensureRolePanel } = require('../reactionRoles/roles');
 const { registerSlashCommands } = require('../slash/register');
 const { loadApplicationEmojis } = require('../utils/emojis');
-const { autoJoin } = require('../voice');
 const logger = require('../utils/logger');
 
 module.exports = {
@@ -43,11 +42,5 @@ module.exports = {
     }
 
     await registerSlashCommands(client, client.guildId);
-
-    try {
-      await autoJoin(client);
-    } catch (err) {
-      logger.error(`Voice auto-join failed: ${err.message}`);
-    }
   },
 };
