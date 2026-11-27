@@ -1,25 +1,31 @@
 'use strict';
 
-const { joinVoiceChannel, getVoiceConnection, VoiceConnectionStatus, entersState, createAudioPlayer, createAudioResource, AudioPlayerStatus, NoSubscriberBehavior } = require('@discordjs/voice');
-const play = require('play-dl');
+const { joinVoiceChannel, getVoiceConnection, VoiceConnectionStatus, entersState, createAudioPlayer, createAudioResource, AudioPlayerStatus, NoSubscriberBehavior, StreamType } = require('@discordjs/voice');
+const { execFile } = require('node:child_process');
+const { promisify } = require('node:util');
+const exec = promisify(execFile);
 const { db } = require('../database/store');
 const logger = require('../utils/logger');
+const path = require('node:path');
 
+const YTDLP = path.join(process.cwd(), 'bin', 'yt-dlp.exe');
 const queues = new Map();
 
 function getQueue(guildId) { return queues.get(guildId) || null; }
 
+async function ytDlpAudio(query) {
+  const { stdout } = await exec(YTDLP, ['--js-runtimes', 'node', '--default-search', 'ytsearch', '--no-playlist', '-f', 'bestaudio', '--print', 'title', '--print', 'urls', query], { timeout: 60000 });
+  const lines = stdout.trim().split(/\r?\n/).filter(Boolean);
+  const title = lines[0] || 'Unknown';
+  const url = lines[1];
+  if (!url) throw new Error('Could not extract audio URL.');
+  return { title, url };
+}
+
 async function resolveSong(query) {
   try {
-    if (play.yt_validate(query) === 'video') {
-      const info = await play.video_info(query);
-      return { title: info.video_details.title, url: info.video_details.url, thumbnail: info.video_details.thumbnails?.[0]?.url };
-    }
-    // search
-    const results = await play.search(query, { limit: 1 });
-    if (!results || !results.length) return null;
-    const v = results[0];
-    return { title: v.title, url: v.url, thumbnail: v.thumbnails?.[0]?.url };
+    // If it's a URL, yt-dlp handles it; otherwise search.
+    return await ytDlpAudio(query);
   } catch (err) {
     logger.error(`resolveSong failed: ${err.stack || err.message}`);
     throw err;
@@ -31,7 +37,6 @@ async function playNext(guildId, textChannel) {
   if (!q || !q.songs.length) {
     q && (q.playing = false);
     if (q && q.connection) {
-      // leave after a short idle
       setTimeout(() => {
         const cur = queues.get(guildId);
         if (cur && !cur.playing && !cur.songs.length) {
@@ -45,14 +50,14 @@ async function playNext(guildId, textChannel) {
   const song = q.songs.shift();
   q.playing = true;
   try {
-    const stream = await play.stream(song.url);
-    const resource = createAudioResource(stream.stream, { inputType: stream.type });
+    const audioUrl = song.url;
+    const resource = createAudioResource(new URL(audioUrl), { inputType: StreamType.WebmOpus });
     q.player.play(resource);
     if (textChannel) {
       textChannel.send({ content: `Now playing: **${song.title}**`, allowedMentions: { parse: [] } }).catch(() => {});
     }
   } catch (err) {
-    logger.error(`Music play failed: ${err.message}`);
+    logger.error(`Music play failed: ${err.stack || err.message}`);
     if (textChannel) textChannel.send({ content: `Command failed: ${err.message}`, allowedMentions: { parse: [] } }).catch(() => {});
     q.playing = false;
     playNext(guildId, textChannel);
@@ -62,7 +67,6 @@ async function playNext(guildId, textChannel) {
 async function playSong(guild, voiceChannel, query, textChannel) {
   let q = queues.get(guild.id);
   if (!q) {
-    // Reuse an existing voice connection if the bot is already in this guild.
     let connection = getVoiceConnection(guild.id);
     if (!connection || connection.joinConfig.channelId !== voiceChannel.id) {
       if (connection) { try { connection.destroy(); } catch {} }

@@ -3,3 +3,6 @@ node_modules/
 data/*.json
 data/*.gif
 npm-debug.log*
+
+# temp audio
+test-audio.*
