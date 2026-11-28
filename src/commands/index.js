@@ -68,13 +68,10 @@ async function handleMessage(message, client) {
   const trimmed = message.content.trim();
   // Backtick shortcut: "`hello" behaves like say.
   const backtickSay = trimmed.startsWith('`');
-  // Allow "say ..." without a prefix.
-  const sayWithoutPrefix = /^say(\s|$)/i.test(trimmed);
-  if (!backtickSay && !sayWithoutPrefix && !trimmed.startsWith(p)) return false;
+  // "say" requires the prefix here; the voice bot handles prefixless say.
+  if (!backtickSay && !trimmed.startsWith(p)) return false;
 
-  const raw = backtickSay
-    ? trimmed.slice(1).trim()
-    : (sayWithoutPrefix ? trimmed : trimmed.slice(p.length).trim());
+  const raw = backtickSay ? trimmed.slice(1).trim() : trimmed.slice(p.length).trim();
   if (!raw) return false;
 
   let name;

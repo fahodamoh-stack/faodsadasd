@@ -348,15 +348,13 @@ function makeEnvironment() {
     assert.equal(getTicket('chan-ticket').type, 'support', 'no second ticket channel is created');
   });
 
-  await test('say works without a prefix, deletes immediately, and replies nothing', async () => {
+  await test('prefixless say is ignored in Glory (voice bot owns it)', async () => {
     const env = makeEnvironment();
     const channelSends = [];
     const channel = {
       send: async (payload) => { channelSends.push(payload); return { deletable: false, delete: async () => {} }; },
     };
-    const events = [];
-    cooldowns.clear(env.admin.id, 'say');
-    await handleMessage({
+    const handled = await handleMessage({
       content: 'say hello without dot',
       author: { ...env.admin.user, bot: false, toString: () => `<@${env.admin.id}>` },
       member: env.admin,
@@ -364,14 +362,12 @@ function makeEnvironment() {
       channel,
       client: env.client,
       deletable: true,
-      delete: async () => { events.push('delete'); },
+      delete: async () => {},
       reactions: { cache: new Map() },
-      react: async () => { events.push('react'); },
+      react: async () => {},
     }, env.client);
-    assert.ok(channelSends.some((m) => m.content === 'hello without dot'), 'prefixless say must send');
-    assert.ok(!channelSends.some((m) => m.content === 'Done!'), 'no Done reply');
-    assert.ok(events.includes('delete'), 'immediate delete');
-    assert.ok(!events.includes('react'), 'no success reaction');
+    assert.equal(handled, false, 'prefixless say must not be handled');
+    assert.ok(!channelSends.some((m) => m.content === 'hello without dot'), 'prefixless say must not send');
   });
 
   await test('.say sends the message, deletes the command immediately, and replies nothing', async () => {
