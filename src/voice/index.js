@@ -21,6 +21,20 @@ function clearReconnect(guildId) {
   if (timer) { clearTimeout(timer); reconnectTimers.delete(guildId); }
 }
 
+// Never lock the room: both bots (and members) must be able to connect.
+// Cleans up any old Connect deny left by the previous locking behaviour.
+async function ensureOpen(channel) {
+  try {
+    const everyone = channel.guild.roles.everyone;
+    if (channel.permissionsFor(everyone).has('Connect') === false) {
+      await channel.permissionOverwrites.edit(everyone, { Connect: null });
+      logger.info(`Opened voice channel ${channel.name} (removed Connect deny).`);
+    }
+  } catch (err) {
+    logger.debug(`Could not check voice channel permissions: ${err.message}`);
+  }
+}
+
 async function joinChannel(client, channelId) {
   const channel = await client.channels.fetch(channelId).catch(() => null);
   if (!channel || !channel.isVoiceBased()) {
@@ -45,15 +59,8 @@ async function joinChannel(client, channelId) {
     await entersState(connection, VoiceConnectionStatus.Ready, 20_000);
     db.setPath('settings.voiceChannel', channel.id);
 
-    // Lock the room: only the bot may connect.
-    try {
-      await channel.permissionOverwrites.edit(channel.guild.id, { Connect: false, ViewChannel: true });
-      await channel.permissionOverwrites.edit(channel.guild.members.me.id, { Connect: true, ViewChannel: true, Speak: true });
-      logger.ok(`Locked voice channel ${channel.name}.`);
-    } catch (err) {
-      logger.warn(`Could not lock voice channel: ${err.message}`);
-    }
-    logger.ok(`Joined voice channel ${channel.name} (${channel.id}); self-muted & self-deafened.`);
+    await ensureOpen(channel);
+    logger.ok(`Joined voice channel ${channel.name} (${channel.id}); room stays open, self-muted & self-deafened.`);
 
     clearReconnect(channel.guild.id);
 
@@ -93,15 +100,8 @@ async function leaveChannel(client, guildId) {
     channelId = db.getPath('settings.voiceChannel');
   }
   if (channelId && client) {
-    try {
-      const channel = await client.channels.fetch(channelId);
-      if (channel && channel.permissionOverwrites) {
-        await channel.permissionOverwrites.edit(channel.guild.id, { Connect: null });
-        logger.info('Unlocked voice channel.');
-      }
-    } catch (err) {
-      logger.debug(`Could not unlock voice channel: ${err.message}`);
-    }
+    const channel = await client.channels.fetch(channelId).catch(() => null);
+    if (channel && channel.isVoiceBased()) await ensureOpen(channel);
   }
   db.setPath('settings.voiceChannel', null);
 }
