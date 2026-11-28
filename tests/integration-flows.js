@@ -13,6 +13,7 @@ db.file = path.join(os.tmpdir(), `milan-integration-${Date.now()}.json`);
 db.data = JSON.parse(JSON.stringify(DEFAULTS));
 const { handleSelect, handleButton, handleModal, getTicket } = require('../src/tickets/tickets');
 const { handleMessage, registry } = require('../src/commands');
+const { resolveTarget } = require('../src/utils/resolve');
 const { handleReaction } = require('../src/reactionRoles/roles');
 const { cooldowns } = require('../src/utils/cooldowns');
 
@@ -84,6 +85,7 @@ function makeEnvironment() {
       fetch: async () => null,
     },
     users: { cache: new Map() },
+    user: { id: 'bot', tag: 'Glory#0001' },
     config,
   };
 
@@ -258,6 +260,41 @@ function makeEnvironment() {
     await handleMessage(message, env.client);
     assert.deepEqual(events, ['react'], 'reaction is added first; deletion must be delayed');
     assert.equal(config.commandDeleteMs, 5000);
+  });
+
+  await test('Mention prefix runs commands (@Glory .a and @Glory a)', async () => {
+    const env = makeEnvironment();
+    const events = [];
+    for (const content of ['<@bot> .a', '<@bot> a']) {
+      cooldowns.clear(env.owner.id, 'a');
+      const message = {
+        content,
+        author: { ...env.owner.user, bot: false, toString: () => `<@${env.owner.id}>` },
+        member: env.owner,
+        guild: env.guild,
+        channel: { send: async () => ({ deletable: false, delete: async () => {} }) },
+        client: env.client,
+        reference: null,
+        deletable: true,
+        reactions: { cache: new Map() },
+        react: async () => { events.push('react'); },
+        delete: async () => {},
+      };
+      await handleMessage(message, env.client);
+    }
+    assert.equal(events.length, 2, 'both mention forms must execute the command');
+  });
+
+  await test('Replying to a member resolves them as the command target', async () => {
+    const env = makeEnvironment();
+    const message = {
+      guild: env.guild,
+      client: env.client,
+      channel: { messages: { fetch: async () => ({ author: env.added.user, member: env.added }) } },
+      reference: { channelId: 'chan-ticket', messageId: 'reply-1' },
+    };
+    const result = await resolveTarget(message, []);
+    assert.equal(result.member.id, env.added.id);
   });
 
   await test('Close button always closes, even when pressed by a non-staff non-owner', async () => {

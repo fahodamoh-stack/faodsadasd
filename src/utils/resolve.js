@@ -26,13 +26,20 @@ async function fetchUser(client, id) {
 }
 
 async function referencedAuthor(message) {
-  if (!message.reference) return null;
+  if (!message.reference || !message.reference.messageId) return null;
   try {
-    const channel = message.reference.channelId
-      ? await message.guild.channels.fetch(message.reference.channelId).catch(() => null)
-      : message.channel;
-    if (!channel || !message.reference.messageId) return null;
-    const replied = await channel.messages.fetch(message.reference.messageId);
+    const messageId = message.reference.messageId;
+    let replied = null;
+    // The command may be sent inside a thread; try that channel first.
+    if (message.channel && message.channel.messages && message.channel.messages.fetch) {
+      replied = await message.channel.messages.fetch(messageId).catch(() => null);
+    }
+    if (!replied && message.reference.channelId && message.guild) {
+      const channel = await message.guild.channels.fetch(message.reference.channelId).catch(() => null);
+      if (channel && channel.messages && channel.messages.fetch) {
+        replied = await channel.messages.fetch(messageId).catch(() => null);
+      }
+    }
     if (!replied || replied.author.bot) return null;
     return {
       user: replied.author,

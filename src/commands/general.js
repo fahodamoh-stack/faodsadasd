@@ -55,7 +55,7 @@ module.exports = [
         if (index === 0) {
           embed
             .setTitle('Glory • Help')
-            .setDescription(`Prefix: \`${p}\` • Reply to a member's message to target them.`);
+            .setDescription(`Prefix: \`${p}\` • Mention me (@Glory) instead • Reply to a member's message to target them.`);
         } else {
           embed.setTitle(`Glory • Help (${index + 1}/${pages.length})`);
         }

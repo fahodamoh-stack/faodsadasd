@@ -65,13 +65,25 @@ async function handleMessage(message, client) {
   if (!message.guild || message.author.bot || !message.content) return false;
 
   const p = prefix();
-  const trimmed = message.content.trim();
-  // Backtick shortcut: "`hello" behaves like say.
-  const backtickSay = trimmed.startsWith('`');
-  // "say" requires the prefix here; the voice bot handles prefixless say.
-  if (!backtickSay && !trimmed.startsWith(p)) return false;
+  let content = message.content.trim();
+  let backtickSay = content.startsWith('`');
 
-  const raw = backtickSay ? trimmed.slice(1).trim() : trimmed.slice(p.length).trim();
+  // Mention prefix: "@Glory .help" or "@Glory help" both run a command.
+  const botId = client.user && client.user.id;
+  const mention = botId ? new RegExp(`^<@!?${botId}>\\s*`).exec(content) : null;
+  const usedMention = Boolean(mention);
+  if (mention) {
+    content = content.slice(mention[0].length).trim();
+    backtickSay = content.startsWith('`');
+    if (!content) content = 'help';
+  }
+
+  // "say" requires the prefix here; the voice bot handles prefixless say.
+  if (!usedMention && !backtickSay && !content.startsWith(p)) return false;
+
+  const raw = backtickSay
+    ? content.slice(1).trim()
+    : (content.startsWith(p) ? content.slice(p.length).trim() : content.trim());
   if (!raw) return false;
 
   let name;
