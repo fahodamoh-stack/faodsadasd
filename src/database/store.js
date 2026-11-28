@@ -18,6 +18,7 @@ const DEFAULTS = {
     welcomeEnabled: null,
     antispam: null,
     antilink: null,
+    voiceChannel: null,
   },
   tickets: {},
   warnings: {},
