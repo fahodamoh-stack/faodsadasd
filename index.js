@@ -16,28 +16,6 @@ const { config, root } = require('./src/utils/config');
 const { db } = require('./src/database/store');
 const logger = require('./src/utils/logger');
 
-// Resolve ffmpeg and add to PATH so @discordjs/voice/prism-media can find it.
-const ffmpegCandidates = process.platform === 'win32'
-  ? [
-      'C:\\Users\\Admin\\AppData\\Local\\Microsoft\\WinGet\\Packages\\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\\ffmpeg-9.0.1-full_build\\bin',
-      'C:\\ffmpeg\\bin',
-      'C:\\Program Files\\ffmpeg\\bin',
-    ]
-  : ['/usr/bin', '/usr/local/bin', '/opt/homebrew/bin'];
-for (const dir of ffmpegCandidates) {
-  try {
-    if (fs.existsSync(path.join(dir, process.platform === 'win32' ? 'ffmpeg.exe' : 'ffmpeg'))) {
-      if (!process.env.PATH.includes(dir)) process.env.PATH = dir + path.delimiter + process.env.PATH;
-      break;
-    }
-  } catch {}
-}
-// Also honor FFMPEG_PATH env var.
-if (process.env.FFMPEG_PATH) {
-  const d = path.dirname(process.env.FFMPEG_PATH);
-  if (!process.env.PATH.includes(d)) process.env.PATH = d + path.delimiter + process.env.PATH;
-}
-
 const token = String(process.env.DISCORD_TOKEN || '')
   .trim()
   .replace(/^["']|["']$/g, '');

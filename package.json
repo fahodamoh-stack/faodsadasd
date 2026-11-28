@@ -1,8 +1,8 @@
 {
-  "name": "milan-discord-bot",
+  "name": "glory-discord-bot",
   "version": "1.0.0",
   "private": true,
-  "description": "Complete MILAN Discord bot - tickets, welcomes, reaction roles, logs, moderation and protection",
+  "description": "Glory Discord bot - tickets, welcomes, reaction roles, logs, moderation and protection",
   "main": "index.js",
   "type": "commonjs",
   "engines": {
@@ -15,15 +15,9 @@
     "diagnose": "node scripts/diagnose.js"
   },
   "dependencies": {
-    "@discordjs/opus": "^0.11.0",
-    "@discordjs/voice": "^0.19.2",
-    "@distube/ytdl-core": "^5.2.1",
     "@napi-rs/canvas": "^1.2.1",
     "discord.js": "^14.28.1",
     "dotenv": "^16.6.1",
-    "gif-encoder-2": "^1.0.3",
-    "play-dl": "^1.9.7",
-    "youtube-dl-exec": "^3.1.20",
-    "ytdl-core": "^4.11.5"
+    "gif-encoder-2": "^1.0.3"
   }
 }
