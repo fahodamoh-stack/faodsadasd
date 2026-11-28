@@ -27,7 +27,8 @@ async function addSuccessReaction(message) {
     await message.react(identifier);
     return true;
   } catch (err) {
-    logger.warn(`Command success reaction ${emoji} could not be added: ${err.message}`);
+    const expected = /unknown message|missing access|message not found/i.test(err.message);
+    (expected ? logger.debug : logger.warn)(`Command success reaction ${emoji} could not be added: ${err.message}`);
     return false;
   }
 }
@@ -176,7 +177,8 @@ async function handleMessage(message, client) {
   }
 
   if (state.success) {
-    if (!command.noSuccessReaction) await addSuccessReaction(message);
+    // A command that deletes its own invocation cannot be reacted to.
+    if (!command.noSuccessReaction && !command.deleteImmediately) await addSuccessReaction(message);
     if (!command.deleteImmediately) scheduleDelete(message, config.commandDeleteMs || 5000);
   } else {
     deleteMessage(message);
