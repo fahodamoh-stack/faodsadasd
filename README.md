@@ -86,7 +86,7 @@ View Channel, Send Messages, Embed Links, Attach Files, Read Message History, Ad
 | القناة | الأحداث | التفاصيل |
 |---|---|---|
 | `1560996893499334697` | Member Joined / Member Left فقط | الاسم + ID + وقت الدخول/الخروج + صورة العضو عند الدخول |
-| `1560996901287891036` | Ban, Unban, Softban, Kick, Timeout, Timeout Removed, Warn, Unwarn, Clear Warnings, Clear Messages, Lock/Unlock, Slowmode, Hide/Show, Nickname, Role Add/Remove، AntiLink/AntiSpam وكل أوامر الإدارة | الإداري + ID، العضو + ID، الأمر، السبب، المدة، القناة، الوقت |
+| `1560996901287891036` | Ban, Unban, Softban, Kick, Timeout, Timeout Removed, Warn, Unwarn, Clear Warnings, Clear Messages, Lock/Unlock, Slowmode, Hide/Show, Nickname, Role Add/Remove، وكل أوامر الإدارة | الإداري + ID، العضو + ID، الأمر، السبب، المدة، القناة، الوقت |
 | `1560996906686091284` | Message Deleted / Message Edited فقط | الكاتب + ID، المحتوى قبل/بعد، القناة، الوقت، المرفقات |
 | `1560996912256131132` | Channel/Category Created-Deleted-Updated, Role Created-Deleted-Updated, Permission Changes, Server Settings Updated, Emoji Created-Deleted, Webhook Created-Deleted | محاولة تحديد الإداري من Audit Logs؛ لا تُنسَب العملية لأحد إن لم يتأكد البوت |
 | `1560996917754859633` | Ticket Created / Claimed / User Added / Escalated / Closed / Reopened / Deleted | بيانات التيكت كاملة: النوع، الحالة، المالك، المستلم، الإسكاليشن، المستخدمون المضافون، أوقات الإنشاء/الإغلاق/إعادة الفتح |
@@ -108,7 +108,7 @@ View Channel, Send Messages, Embed Links, Attach Files, Read Message History, Ad
 `.wlc` يرسل ترحيب تجريبي حقيقي لقناتي الولكم (الستيكر + النص + الـ GIF) باستخدام أدمن الأمر كعضو اختبار، ويرد برسالة توضح القنوات اللي اتبعت لها.
 
 أوامر الإعداد (لرتبة الإدارة المحددة فقط):
-`.setprefix`، `.autorole`، `.welcome`، `.logs`، `.antispam`، `.antilink`.
+`.setprefix`، `.autorole`، `.welcome`، `.logs`.
 
 أوامر السلاش:
 `/add emo word:... emoji:...`، `/remove emo`، `/reset emo`، `/listemo`.
@@ -127,8 +127,6 @@ View Channel, Send Messages, Embed Links, Attach Files, Read Message History, Ad
 رسائل البوت ورسائل الأوامر تُحذف تلقائياً بعد ثوانٍ، والـ Cooldowns تمنع السبام.
 
 ### الحماية
-- AntiLink: الرتبة المسموح لها في `config.json`، الباقون يُمنعون وتُسجّل المخالفة مع الرسالة `Links are not allowed here!`.
-- AntiSpam: تكرار الرسائل والمنشنات، مع Timeout قابل للضبط، ومحفوظ بعد إعادة التشغيل.
 - صلاحيات حقيقية: فحص Discord Permissions + رتبة الإدارة + Hierarchy قبل كل إجراء.
 
 ## 3) التشخيص والاختبار

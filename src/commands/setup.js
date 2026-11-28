@@ -106,36 +106,4 @@ module.exports = [
       return null;
     },
   },
-  {
-    name: 'antispam',
-    description: 'Enable or disable AntiSpam',
-    usage: 'antispam [on|off]',
-    setup: true,
-    run: async (ctx) => {
-      const value = ctx.args[0] && ctx.args[0].toLowerCase();
-      if (!['on', 'off'].includes(value)) {
-        const enabled = db.getPath('settings.antispam');
-        return ctx.reply(`AntiSpam: ${enabled === null ? 'default' : enabled ? 'on' : 'off'}`);
-      }
-      db.setPath('settings.antispam', value === 'on');
-      await ctx.logAdmin('AntiSpam Updated', { reason: `AntiSpam ${value}` });
-      return null;
-    },
-  },
-  {
-    name: 'antilink',
-    description: 'Enable or disable AntiLink',
-    usage: 'antilink [on|off]',
-    setup: true,
-    run: async (ctx) => {
-      const value = ctx.args[0] && ctx.args[0].toLowerCase();
-      if (!['on', 'off'].includes(value)) {
-        const enabled = db.getPath('settings.antilink');
-        return ctx.reply(`AntiLink: ${enabled === null ? 'default' : enabled ? 'on' : 'off'}`);
-      }
-      db.setPath('settings.antilink', value === 'on');
-      await ctx.logAdmin('AntiLink Updated', { reason: `AntiLink ${value}` });
-      return null;
-    },
-  },
 ];

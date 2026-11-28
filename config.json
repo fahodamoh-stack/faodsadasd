@@ -21,8 +21,7 @@
     "admin": "1563541870150164631",
     "buyBot": "1563541870150164631",
     "support": "1563089554028634132",
-    "escalation": "1565446860359868508",
-    "linkAllowed": "1563058044856696932"
+    "escalation": "1565446860359868508"
   },
 
   "stickers": {
@@ -67,18 +66,6 @@
       { "label": "Support", "value": "support", "emoji": "1575883561393848462" },
       { "label": "Buy Bot", "value": "buybot", "emoji": "1570690002839539742" }
     ]
-  },
-
-  "antilink": {
-    "enabled": true
-  },
-
-  "antispam": {
-    "enabled": true,
-    "maxMessages": 5,
-    "windowMs": 4000,
-    "maxMentions": 5,
-    "timeoutSeconds": 60
   },
 
   "cooldowns": {

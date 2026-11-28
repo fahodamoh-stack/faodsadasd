@@ -16,7 +16,6 @@ const { routeFor, logAdminAction, ticketFields, markAction, wasRecentAction } = 
 const { resolveEmoji } = require('../src/utils/emojis');
 const { addSuccessReaction } = require('../src/commands');
 const { panelContent } = require('../src/reactionRoles/roles');
-const { LINK_RE } = require('../src/moderation/guards');
 const autoEmoji = require('../src/slash/autoEmoji');
 const { generateWelcomeGif } = require('../src/welcome/gifWelcome');
 
@@ -69,9 +68,8 @@ async function test(name, fn) {
         'Lock Channel', 'Unlock Channel', 'Slowmode', 'Hide Channel', 'Show Channel',
         'Nickname Changed', 'Role Add', 'Role Remove', 'Say', 'Embed',
         'Set Prefix', 'Autorole Updated', 'Welcome Updated', 'Log Channel Updated',
-        'AntiSpam Updated', 'AntiLink Updated', 'Member Banned', 'Member Unbanned',
+        'Member Banned', 'Member Unbanned',
         'Member Kicked', 'Member Timed Out', 'Role Added', 'Role Removed',
-        'AntiLink Triggered', 'AntiSpam Triggered',
       ],
       deletedMessages: ['Message Deleted'],
       editedMessages: ['Message Edited'],
@@ -252,13 +250,6 @@ async function test(name, fn) {
     assert.equal(parseDuration(['999', 'يوم']).ms, 28 * 86_400_000);
   });
 
-  await test('AntiLink regex detects common links', () => {
-    for (const text of ['https://example.com', 'discord.gg/abc', 'www.google.com', 'check .gg/xyz']) {
-      assert.ok(LINK_RE.test(text), text);
-    }
-    assert.ok(!LINK_RE.test('hello milan'));
-  });
-
   await test('Command cooldown blocks repeats', () => {
     const cd = new Cooldowns();
     assert.equal(cd.check('user-1', 'a', 10), 0);
@@ -271,7 +262,6 @@ async function test(name, fn) {
     const first = new Store(file);
     await first.init();
     first.setPath('settings.prefix', '!');
-    first.setPath('settings.antilink', false);
     first.collection('tickets')['123456789012345678'] = { type: 'support', status: 'open' };
     first.collection('warnings')['123456789012345678'] = [{ number: 1, reason: 'test' }];
     await first.flush();
@@ -279,7 +269,6 @@ async function test(name, fn) {
     const second = new Store(file);
     await second.init();
     assert.equal(second.getPath('settings.prefix'), '!');
-    assert.equal(second.getPath('settings.antilink'), false);
     assert.equal(second.collection('tickets')['123456789012345678'].type, 'support');
     assert.equal(second.collection('warnings')['123456789012345678'][0].reason, 'test');
     fs.unlinkSync(file);

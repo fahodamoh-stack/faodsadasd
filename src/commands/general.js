@@ -42,7 +42,7 @@ module.exports = [
       if (admin) {
         fields.push({
           name: 'Setup (Admin role)',
-          value: '.setprefix, .autorole, .welcome, .logs, .antispam, .antilink\nSlash: /add emo, /remove emo, /reset emo, /list emo',
+          value: '.setprefix, .autorole, .welcome, .logs\nSlash: /add emo, /remove emo, /reset emo, /list emo',
           inline: false,
         });
       }

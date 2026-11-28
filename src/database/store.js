@@ -16,8 +16,6 @@ const DEFAULTS = {
     logChannels: {},
     welcomeChannels: {},
     welcomeEnabled: null,
-    antispam: null,
-    antilink: null,
     voiceChannel: null,
   },
   tickets: {},

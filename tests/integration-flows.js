@@ -149,7 +149,7 @@ function makeEnvironment() {
     const names = [
       'help', 'a', 'ban', 'unban', 'كيك', 'تايم', 'انتايم', 'وارن', 'ورنات', 'انوارن',
       'وارن كلو', 'سوفت', 'مسح', 'ق', 'ف', 'سلو', 'اخفي', 'اظهر', 'say', 'embed', 'رول', 'نك',
-      'setprefix', 'autorole', 'welcome', 'logs', 'antispam', 'antilink', 'reopen', 'tct', 'clr', 'wlc',    ];
+      'setprefix', 'autorole', 'welcome', 'logs', 'reopen', 'tct', 'clr', 'wlc',    ];
     for (const name of names) assert.ok(registry.has(name), `missing command ${name}`);
     assert.equal(registry.get('kick').name, 'كيك');
     assert.equal(registry.get('clear').name, 'مسح');

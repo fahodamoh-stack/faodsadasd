@@ -37,16 +37,12 @@ const EVENT_ROUTES = {
   'Autorole Updated': 'moderationLogs',
   'Welcome Updated': 'moderationLogs',
   'Log Channel Updated': 'moderationLogs',
-  'AntiSpam Updated': 'moderationLogs',
-  'AntiLink Updated': 'moderationLogs',
   'Member Banned': 'moderationLogs',
   'Member Unbanned': 'moderationLogs',
   'Member Kicked': 'moderationLogs',
   'Member Timed Out': 'moderationLogs',
   'Role Added': 'moderationLogs',
   'Role Removed': 'moderationLogs',
-  'AntiLink Triggered': 'moderationLogs',
-  'AntiSpam Triggered': 'moderationLogs',
 
   // 3) Message logs — deleted/edited messages only.
   'Message Deleted': 'deletedMessages',

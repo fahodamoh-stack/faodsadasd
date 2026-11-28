@@ -35,16 +35,6 @@ function welcomeEnabled() {
   return saved === null ? true : Boolean(saved);
 }
 
-function antilinkEnabled() {
-  const saved = db.getPath('settings.antilink');
-  return saved === null ? Boolean(config.antilink.enabled) : Boolean(saved);
-}
-
-function antispamEnabled() {
-  const saved = db.getPath('settings.antispam');
-  return saved === null ? Boolean(config.antispam.enabled) : Boolean(saved);
-}
-
 module.exports = {
-  prefix, logChannel, fetchChannel, welcomeChannel, welcomeEnabled, antilinkEnabled, antispamEnabled,
+  prefix, logChannel, fetchChannel, welcomeChannel, welcomeEnabled,
 };
