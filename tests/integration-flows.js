@@ -297,6 +297,37 @@ function makeEnvironment() {
     assert.equal(result.member.id, env.added.id);
   });
 
+  await test('Replying with .تايم times out that member for the default 10 minutes', async () => {
+    const env = makeEnvironment();
+    cooldowns.clear(env.admin.id, 'تايم');
+    const timeouts = [];
+    const target = {
+      ...env.added,
+      roles: { cache: env.added.roles.cache, highest: { position: 1 } },
+      timeout: async (ms, reason) => { timeouts.push({ ms, reason }); },
+    };
+    const admin = { ...env.admin, roles: { cache: env.admin.roles.cache, highest: { position: 99 } } };
+    const message = {
+      content: '.تايم',
+      author: { ...env.admin.user, bot: false },
+      member: admin,
+      guild: env.guild,
+      client: env.client,
+      channel: {
+        send: async () => ({ deletable: false, delete: async () => {} }),
+        messages: { fetch: async () => ({ author: target.user, member: target }) },
+      },
+      reference: { channelId: 'chan-ticket', messageId: 'reply-timeout' },
+      deletable: true,
+      reactions: { cache: new Map() },
+      react: async () => {},
+      delete: async () => {},
+    };
+    await handleMessage(message, env.client);
+    assert.equal(timeouts.length, 1, 'the replied-to member must be timed out');
+    assert.equal(timeouts[0].ms, 600_000, 'default timeout must be 10 minutes');
+  });
+
   await test('Close button always closes, even when pressed by a non-staff non-owner', async () => {
     const env = makeEnvironment();
     delete db.collection('tickets')['chan-ticket'];
